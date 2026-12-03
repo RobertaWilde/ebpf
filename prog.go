@@ -26,7 +26,8 @@ import (
 var ErrNotSupported = internal.ErrNotSupported
 
 // ErrProgIncompatible is returned when a loaded Program is incompatible with a
-// given spec.
+// given spec, or when a ProgramSpec uses features unavailable on the running
+// kernel.
 var ErrProgIncompatible = errors.New("program is incompatible")
 
 // errBadRelocation is returned when the verifier rejects a program due to a
@@ -585,6 +586,10 @@ func programLoadError(err error, logBuf []byte, spec *ProgramSpec) error {
 		if err := haveBPFToBPFCalls(); err != nil {
 			return fmt.Errorf("load program: %w", err)
 		}
+	}
+
+	if compat := diagnoseProgramLoadFailure(spec, err, logBuf); compat != nil {
+		return internal.ErrorWithLog("load program", fmt.Errorf("%w: %w", err, compat.Err()), logBuf)
 	}
 
 	return internal.ErrorWithLog("load program", err, logBuf)

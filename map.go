@@ -680,6 +680,16 @@ func handleMapCreateError(attr sys.MapCreateAttr, spec *MapSpec, err error) erro
 	}
 
 	if errors.Is(err, unix.EINVAL) {
+		if probeErr := probeMapType(spec.Type); errors.Is(probeErr, ErrNotSupported) {
+			featErr := incompatibleFeature("map type "+spec.Type.String(), mapTypeVersion(spec.Type), probeErr)
+			if spec.Name != "" {
+				return fmt.Errorf("map create: %w (map %s: %w)", err, spec.Name, featErr)
+			}
+			return fmt.Errorf("map create: %w (map type %s: %w)", err, spec.Type, featErr)
+		}
+	}
+
+	if errors.Is(err, unix.EINVAL) {
 		if spec.MaxEntries == 0 && !spec.Type.mustHaveZeroMaxEntries() {
 			return fmt.Errorf("map create: %w (MaxEntries may be incorrectly set to zero)", err)
 		}
