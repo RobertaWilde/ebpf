@@ -104,6 +104,14 @@ type ProgramOptions struct {
 	// pass BTF information for kernel modules when it's not present on
 	// KernelTypes.
 	ExtraRelocationTargets []*btf.Spec
+
+	// DisableReturnValidation disables the load-time check of the program's
+	// return values against the legal values of the hook it attaches to.
+	//
+	// Leave this at its default value. The check rejects programs that
+	// statically return a value the hook does not define, e.g. confusing the
+	// allow/deny codes of cgroup or XDP programs.
+	DisableReturnValidation bool
 }
 
 // ProgramSpec defines a Program.
@@ -347,6 +355,16 @@ func newProgramWithOptions(spec *ProgramSpec, opts ProgramOptions, c *btf.Cache)
 	var b btf.Builder
 	if err := applyRelocations(insns, spec.ByteOrder, &b, c, opts.KernelTypes, opts.ExtraRelocationTargets); err != nil {
 		return nil, fmt.Errorf("apply CO-RE relocations: %w", err)
+	}
+
+	// Check the hook return values only after references have been resolved,
+	// so that load errors with an earlier, more specific cause keep their
+	// original message. Validate against the spec's instructions, which still
+	// carry symbol metadata needed to resolve jumps and calls.
+	if !opts.DisableReturnValidation {
+		if err := validateHookReturnValues(spec); err != nil {
+			return nil, fmt.Errorf("validating return values: %w", err)
+		}
 	}
 
 	errExtInfos := haveProgramExtInfos()

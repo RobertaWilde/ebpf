@@ -1,0 +1,17 @@
+{
+  "root": "/home/dev/feedback/uid69565",
+  "B": "/home/dev/feedback/uid69565",
+  "sha": "e07ba1d36f63e66d9265c5701d0b33252096848c",
+  "wslDistro": "Ubuntu-26.04",
+  "source": {
+    "owner": "cilium",
+    "repo": "ebpf",
+    "sha": "e07ba1d36f63e66d9265c5701d0b33252096848c"
+  },
+  "fork": {
+    "owner": "RobertaWilde",
+    "repo": "ebpf",
+    "cloneUrl": "https://github.com/RobertaWilde/ebpf.git"
+  },
+  "at": "2026-12-05T20:23:02.720Z"
+}
